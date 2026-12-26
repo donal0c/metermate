@@ -1,69 +1,29 @@
-# Energy Audit Data Platform
+# MeterMate
 
-**Status**: Research & Discovery Phase
-**Last Updated**: February 2026
+**A bill tells you how much electricity you paid for. A meter file shows when you used it.** MeterMate gives an energy analyst a way to investigate both.
 
-## The Problem
+The Streamlit app opens as **Energy Insight**. Choose a starting point for the data you have.
 
-Energy consultants preparing audit reports face a frustrating workflow:
+| Start with | Open | What to look for |
+|---|---|---|
+| A bill PDF or photograph | [Bill Extractor](app/pages/1_Bill_Extractor.py) | Check extracted costs, rates and consumption against the original. |
+| An ESB Networks HDF file or Excel sheet | [Meter Analysis](app/pages/2_Meter_Analysis.py) | Use the heatmap to spot recurring peaks or unexpected overnight demand. |
 
-1. Ask client for electricity bills
-2. Receive half the bills with missing data
-3. Re-request bills
-4. Receive a jumbled mess of documents
-5. Manually extract kWh/cost data into Excel
-6. Create usage infographics for audit reports
+## Why the extraction process matters
 
-Meanwhile, ESB Networks holds **30-minute interval data** on all smart meter customers — data that could reveal far more than monthly bill summaries ever could.
+Two suppliers can place the same charge in completely different parts of a page. The [bill pipeline](app/orchestrator.py) combines text extraction, provider detection and field extraction with confidence information. The [verification code](app/bill_verification.py) handles checks on the result.
 
-## The Opportunity
+Start with fictitious data. Bills can include names, account details and meter identifiers. Review the [model integration](app/llm_extraction.py) and configured external services before using real documents. Running the interface locally does not guarantee local processing.
 
-Build a tool that:
-- Ingests smart meter data (HDF files from ESB Networks)
-- Automatically generates professional visualisations
-- Identifies consumption anomalies (e.g., high night-time usage)
-- Produces audit-ready infographics and reports
+## Run locally
 
-## Key Findings
+Use Python in a virtual environment. For scanned documents, install the system tools in [packages.txt](packages.txt) for OCR and PDF conversion.
 
-| Question | Answer |
-|----------|--------|
-| Is 15-min data available? | Only for commercial QH meters. Residential = 30-min |
-| Data format? | CSV (Harmonised Downloadable Files) |
-| How much history? | Up to 2 years |
-| Is there an API? | No public API. Manual download only |
-| Can third parties access? | Not yet. CRU Data Access Code in implementation |
-| Existing tools? | Consumer-focused (EnergyPal, Kilowatt). Nothing for auditors |
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r app/requirements.txt
+python -m streamlit run app/main.py
+```
 
-## Verdict
-
-**Yes, there's a viable product here.**
-
-The gap is real:
-- Consumers have EnergyPal/Kilowatt for tariff switching
-- Enterprises have ESB's Energy Management Hub
-- **Energy consultants have nothing purpose-built**
-
-See [docs/](./docs/) for detailed research.
-
-## Documentation
-
-- [Research Summary](./docs/01-research-summary.md) - Full findings from discovery
-- [ESB Data Access](./docs/02-esb-data-access.md) - Technical details on HDF files
-- [Regulatory Framework](./docs/03-regulatory-framework.md) - CRU Smart Meter Data Access Code
-- [Existing Tools](./docs/04-existing-tools.md) - Competitive landscape
-- [Product Vision](./docs/05-product-vision.md) - What to build and how
-
-## Quick Links
-
-- [ESB Networks Smart Data Portal](https://www.esbnetworks.ie/services/manage-my-meter/view-my-smart-meter-usage)
-- [CRU Smart Meter Data Access Code (PDF)](https://cruie-live-96ca64acab2247eca8a850a7e54b-5b34f62.divio-media.com/documents/CRU202516_-_Decision_on_the_Smart_Meter_Data_Access_Code.pdf)
-- [HDF Parser (Python)](https://github.com/dresdner353/energyutils/blob/main/ESB_HDF_READER.md)
-- [SEAI Energy Audit Handbook](https://www.seai.ie/sites/default/files/publications/SEAI-Energy-Audit-Handbook.pdf)
-
-## Sample Data
-
-The `download.pdf` in this folder is an example Electric Ireland bill showing:
-- Day/Night/Peak tariff structure
-- Export credits (solar)
-- MPRN reference
+See the [test guide](app/tests/README.md) for the comparison, extraction and data quality checks.
